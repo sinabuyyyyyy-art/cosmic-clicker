@@ -211,5 +211,5 @@ async def main():
 if __name__=="__main__":
     import threading
     import uvicorn
-    threading.Thread(target=lambda:uvicorn.run(app,host="0.0.0.0",port=8000,log_level="info"),daemon=True).start()
+    threading.Thread(target=lambda:uvicorn.run(app,host="0.0.0.0",port=int(os.getenv("PORT", "8000")),log_level="info"),daemon=True).start()
     asyncio.run(main())
