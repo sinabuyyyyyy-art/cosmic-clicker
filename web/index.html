@@ -2,11 +2,54 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090f20"><title>COSMIC CLICKER</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090f20;--panel:#111c32;--line:#2c4164;--cyan:#76e4ff;--muted:#91a2c2;--green:#73e8c1}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body,button,.planet{ -webkit-tap-highlight-color:rgba(0,0,0,0); }body{margin:0;background:var(--bg);color:#edf5ff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background-image:radial-gradient(#9acbff55 1px,transparent 1px),radial-gradient(#fff5 1px,transparent 1px);background-size:39px 39px,67px 67px;background-position:0 0,20px 11px}.wrap{max-width:760px;margin:auto;padding:14px 14px 30px}.top,.panel{background:#101a30ed;border:1px solid var(--line);border-radius:13px;padding:15px}.top{margin-bottom:12px}.brand{font-size:21px;font-weight:1000;letter-spacing:1px}.brand span{color:var(--cyan)}.muted{color:var(--muted);font-size:11px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat{background:#17243d;border:1px solid #2b3c5b;border-radius:9px;padding:10px;min-width:0}.value{font-size:clamp(16px,4vw,22px);font-weight:bold;margin-top:5px;overflow-wrap:anywhere}.cyan{color:var(--cyan)}.green{color:var(--green)}.purple{color:#c3a5ff}.planet-area{margin:12px 0;text-align:center;padding:17px 10px 20px;position:relative;overflow:hidden}.planet{width:154px;height:154px;border:0;outline:0;border-radius:50%;margin:24px auto;display:block;position:relative;overflow:visible;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-appearance:none;appearance:none;background:radial-gradient(ellipse at 29% 24%,#fff8df 0 1.5%,#f7d8a2 5%,transparent 19%),radial-gradient(ellipse at 34% 31%,#d99b69 0 8%,transparent 26%),radial-gradient(ellipse at 63% 63%,#8d4e54 0 10%,transparent 31%),radial-gradient(ellipse at 39% 72%,#d7a16e 0 8%,transparent 25%),repeating-linear-gradient(172deg,transparent 0 9px,#f6d2a522 10px 13px,transparent 17px 24px),radial-gradient(circle at 38% 34%,#e8bd8c 0,#b87566 36%,#75465e 68%,#28294f 100%);box-shadow:inset -19px -16px 27px #10142dbb,inset 7px 6px 15px #fff0c888,0 0 0 1px #e6b98b66,0 0 24px #e6a06a55,0 0 52px #9a668044;transition:transform .12s ease,filter .12s ease;isolation:isolate}.planet:before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid #e8c18c88;box-shadow:0 0 18px #e4ad7655;pointer-events:none}.planet:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 31% 25%,#fff9df66 0 3%,transparent 23%),linear-gradient(115deg,transparent 35%,#14162d22 72%,#080d25aa 100%);box-shadow:inset -12px -8px 18px #090e27aa}.planet:active{transform:scale(.94);filter:brightness(1.12)}.planet:focus,.planet:focus-visible{outline:none;box-shadow:inset -19px -16px 27px #10142dbb,inset 7px 6px 15px #fff0c888,0 0 0 1px #e6b98b66,0 0 24px #e6a06a55,0 0 52px #9a668044}.bar{height:7px;background:#283652;border-radius:8px;overflow:hidden;margin-top:9px}.fill{height:100%;background:linear-gradient(90deg,#7768f6,#58e0ec);width:0}.tabs{display:flex;gap:4px;overflow:auto;margin:12px 0 0;border-bottom:1px solid var(--line)}.tab{white-space:nowrap;background:none;border:0;color:var(--muted);padding:11px 12px;font:inherit;font-size:12px}.tab.active{color:var(--cyan);border-bottom:2px solid var(--cyan)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.upgrade,.achievement{background:#17243c;border:1px solid #304463;border-radius:10px;padding:11px;color:#edf5ff}.upgrade{text-align:left;width:100%;font:inherit;cursor:pointer}.upgrade:disabled{opacity:.42}.upgrade:active:not(:disabled){transform:scale(.98)}.uhead{display:flex;gap:8px;align-items:center}.icon{font-size:25px}.uname{font-size:11px;font-weight:bold}.desc{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4}.ufoot{display:flex;justify-content:space-between;gap:5px;font-size:11px;margin-top:12px}.button{background:#203b61;color:var(--cyan);border:1px solid #45638e;border-radius:9px;padding:12px;font:inherit;font-size:12px;cursor:pointer}.button:disabled{opacity:.4}.float{position:absolute;color:#a6f5ff;font-weight:bold;pointer-events:none;animation:float .8s forwards}@keyframes float{to{transform:translateY(-65px);opacity:0}}.hidden{display:none!important}.notice{text-align:center;color:var(--muted);font-size:11px;min-height:20px;margin:12px 0}.achievement{display:flex;gap:9px;align-items:center}.locked{opacity:.45;filter:grayscale(1)}.achicon{font-size:24px}.small{font-size:10px;color:var(--muted);margin-top:4px}.footer{font-size:10px;color:var(--muted);text-align:center;margin-top:13px}@media(max-width:430px){.grid{grid-template-columns:1fr}.wrap{padding:9px}.top,.panel{padding:12px}.planet{width:126px;height:126px}}
+
+/* Living EON planet: independently animated globe, atmosphere and evolving structures */
+.planet{background:none!important;box-shadow:none!important;overflow:visible!important}
+.planet:before{inset:-8px;border:2px solid #78eaff99;box-shadow:0 0 15px #55dfff88,0 0 34px #7d4dff66;animation:atmosphere 5s ease-in-out infinite}
+.planet:after{inset:-15px;border:1px solid #9a72ff55;box-shadow:0 0 26px #6c4cff55;animation:atmosphere 7s ease-in-out infinite reverse}
+.planet-surface{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;
+ background:
+ radial-gradient(ellipse at 29% 24%,#fff8df 0 1.5%,#f7d8a2 5%,transparent 19%),
+ radial-gradient(ellipse at 34% 31%,#d99b69 0 8%,transparent 26%),
+ radial-gradient(ellipse at 63% 63%,#8d4e54 0 10%,transparent 31%),
+ radial-gradient(ellipse at 39% 72%,#d7a16e 0 8%,transparent 25%),
+ repeating-linear-gradient(172deg,transparent 0 9px,#f6d2a522 10px 13px,transparent 17px 24px),
+ radial-gradient(circle at 38% 34%,#e8bd8c 0,#b87566 36%,#75465e 68%,#28294f 100%);
+ box-shadow:inset -19px -16px 27px #10142dbb,inset 7px 6px 15px #fff0c888,0 0 25px #57dfff77,0 0 52px #9a668088;
+ animation:planetTurn 75s linear infinite}
+.planet-surface:before{content:"";position:absolute;inset:-20%;border-radius:50%;background:
+ repeating-linear-gradient(145deg,transparent 0 21px,#39eaff00 22px,#39eaff55 23px,#39eaff00 26px,transparent 31px),
+ radial-gradient(ellipse at 45% 45%,transparent 44%,#27eaff55 46%,transparent 49%);
+ mix-blend-mode:screen;opacity:.72;animation:veinPulse 4s ease-in-out infinite}
+.planet-surface:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 31% 25%,#fff9df66 0 3%,transparent 23%),linear-gradient(115deg,transparent 35%,#14162d22 72%,#080d25aa 100%);box-shadow:inset -12px -8px 18px #090e27aa}
+.planet-ring{position:absolute;z-index:3;left:50%;top:50%;width:190%;height:43%;border:2px solid #8e6dffcc;border-left-color:#58efff;border-right-color:#58efff;border-radius:50%;transform:translate(-50%,-50%) rotate(-24deg);box-shadow:0 0 9px #8e6dff,0 0 18px #27dfff88;pointer-events:none}
+.planet-ring.ring-two{width:218%;height:58%;border-color:#b17aff99;transform:translate(-50%,-50%) rotate(28deg);opacity:.8}
+.planet-structures{position:absolute;inset:0;z-index:4;pointer-events:none}
+.planet-object{position:absolute;display:grid;place-items:center;filter:drop-shadow(0 0 6px #64eaff);animation:objectFloat 3s ease-in-out infinite alternate}
+.planet-object.crystal{font-size:clamp(17px,5vw,25px);color:#c4faff;text-shadow:0 0 8px #48eaff,0 0 16px #a44cff}
+.planet-object.city{font-size:clamp(15px,4vw,22px);text-shadow:0 0 9px #50dfff}
+.planet-object:nth-child(2n){animation-delay:-1.3s}
+.planet-object:nth-child(3n){animation-delay:-2.1s}
+.planet-wave{position:absolute;z-index:7;left:50%;top:50%;width:24px;height:24px;border:2px solid #9dfaff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:energyWave .8s ease-out forwards;box-shadow:0 0 14px #65eaff}
+.planet-area.evolved .planet-surface{filter:saturate(1.2) hue-rotate(9deg)}
+.planet-area.evolved-2 .planet-surface{filter:saturate(1.5) hue-rotate(19deg) brightness(1.08)}
+.planet-area.evolved-3 .planet-surface{filter:saturate(1.7) hue-rotate(28deg) brightness(1.13)}
+.planet-area.evolved-4 .planet-surface{filter:saturate(1.9) hue-rotate(38deg) brightness(1.18)}
+.evolution-label{font-size:10px;letter-spacing:1.4px;color:#8ceeff;margin-top:7px;text-shadow:0 0 8px #48cfff}
+@keyframes planetTurn{to{transform:rotate(360deg)}}
+@keyframes atmosphere{50%{opacity:.48;filter:brightness(1.5)}}
+@keyframes veinPulse{50%{opacity:1;filter:brightness(1.8)}}
+@keyframes objectFloat{to{translate:0 -4px;filter:drop-shadow(0 0 11px #a26dff)}}
+@keyframes energyWave{to{width:190px;height:190px;opacity:0;border-width:1px}}
+@media(prefers-reduced-motion:reduce){.planet-surface,.planet:before,.planet:after,.planet-surface:before,.planet-object{animation:none!important}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><div class="muted" style="letter-spacing:2px;color:var(--cyan)">✦ GALACTIC INDUSTRIES</div><div class="brand">COSMIC<span> CLICKER</span></div></div><div class="muted" id="status">● ПОДКЛЮЧЕНИЕ</div></div>
 <div class="stats"><div class="stat"><div class="muted">ЭНЕРГИЯ</div><div class="value" id="energy">—</div></div><div class="stat"><div class="muted">В СЕКУНДУ</div><div class="value green" id="eps">—</div></div><div class="stat"><div class="muted">ЗА КЛИК</div><div class="value purple" id="power">—</div></div></div></header>
-<section class="panel planet-area"><div class="muted">СЕКТОР 001 · ТУМАННОСТЬ АЛЬФА</div><div style="font-weight:bold;margin-top:5px" id="planet-name">ГОЛУБАЯ ЗВЕЗДА</div><div class="planet" id="planet" role="button" aria-label="Добывать энергию"></div><div class="muted">НАЖМИ НА ПЛАНЕТУ, ЧТОБЫ ДОБЫВАТЬ ЭНЕРГИЮ</div><div class="bar"><div class="fill" id="xpbar"></div></div><div class="muted" id="level" style="margin-top:7px">УРОВЕНЬ 1</div></section>
+<section class="panel planet-area"><div class="muted">СЕКТОР 001 · ТУМАННОСТЬ АЛЬФА</div><div style="font-weight:bold;margin-top:5px" id="planet-name">ГОЛУБАЯ ЗВЕЗДА</div><div class="planet" id="planet" role="button" aria-label="Добывать энергию">
+<div class="planet-surface"></div><div class="planet-ring hidden" id="ring-one"></div><div class="planet-ring ring-two hidden" id="ring-two"></div><div class="planet-structures" id="planet-structures"></div>
+</div><div class="evolution-label" id="evolution-label">СТАДИЯ 1 · ПРОБУЖДЕНИЕ</div><div class="muted">НАЖМИ НА ПЛАНЕТУ, ЧТОБЫ ДОБЫВАТЬ ЭНЕРГИЮ</div><div class="bar"><div class="fill" id="xpbar"></div></div><div class="muted" id="level" style="margin-top:7px">УРОВЕНЬ 1</div></section>
 <nav class="tabs"><button class="tab active" data-tab="shop">⚙ МОДУЛИ</button><button class="tab" data-tab="ach">★ ДОСТИЖЕНИЯ</button><button class="tab" data-tab="top">🏆 РЕЙТИНГ</button></nav>
 <section id="shop" class="panel" style="margin-top:10px"><div style="font-weight:bold">КОСМИЧЕСКИЕ МОДУЛИ</div><div class="grid" id="upgrades"></div></section>
 <section id="ach" class="panel hidden" style="margin-top:10px"><div style="font-weight:bold">ЗАЛ СЛАВЫ</div><div class="muted" id="ach-count" style="margin-top:6px"></div><div class="grid" id="achievements"></div></section>
@@ -21,13 +64,33 @@ const fmt=n=>{if(n>=1e12)return(n/1e12).toFixed(2)+'T';if(n>=1e9)return(n/1e9).t
 const auth=()=>tg?.initData||'';
 async function api(path,body){let r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','Authorization':'tma '+auth()},body:body?JSON.stringify(body):undefined});let data=await r.json();if(!r.ok)throw Error(data.detail||'Ошибка сервера');return data}
 function render(){if(!state)return;$('energy').textContent=fmt(state.energy);$('eps').textContent=fmt(state.eps);$('power').textContent=fmt(state.click_power);$('level').textContent='УРОВЕНЬ '+state.level+' · '+fmt(state.total)+' ВСЕГО ДОБЫТО';$('planet-name').textContent=state.level<3?'ГОЛУБАЯ ЗВЕЗДА':state.level<6?'СИНИЙ ГИГАНТ':state.level<10?'НЕЙТРОННАЯ ЗВЕЗДА':'ЯДРО ГАЛАКТИКИ';$('xpbar').style.width=Math.min(100,(state.total%(state.level*state.level*100))/(state.level*state.level*100)*100)+'%';
+const area=$('planet').parentElement;
+const owned=state.bought||0, lvl=state.level||1;
+const stage=Math.min(4,Math.floor((owned+Math.max(0,lvl-1))/4));
+area.classList.remove('evolved','evolved-2','evolved-3','evolved-4');
+if(stage>0)area.classList.add('evolved'+(stage>1?'-'+stage:''));
+$('evolution-label').textContent=['СТАДИЯ 1 · ПРОБУЖДЕНИЕ','СТАДИЯ 2 · ЗАРОЖДЕНИЕ ЭНЕРГИИ','СТАДИЯ 3 · ТЕХНОЛОГИЧЕСКАЯ ЭВОЛЮЦИЯ','СТАДИЯ 4 · КОСМИЧЕСКАЯ ЦИВИЛИЗАЦИЯ','СТАДИЯ 5 · ЯДРО ГАЛАКТИКИ'][stage];
+const structures=[];
+const crystalCount=Math.min(7,1+Math.floor(owned/2)+Math.floor(lvl/3));
+for(let i=0;i<crystalCount;i++){const a=(i*137.5-90)*Math.PI/180;const r=25+(i%3)*8;const x=50+Math.cos(a)*r,y=50+Math.sin(a)*r;structures.push(`<span class="planet-object crystal" style="left:${x}%;top:${y}%;animation-delay:${i%3*.4}s">◆</span>`)}
+const buildings=[['drone','🛸',1],['station','🏙️',2],['reactor','⚡',3],['portal','🌀',4],['dyson','✦',5]];
+let b=0;
+for(const [id,icon,threshold] of buildings){const count=state.levels?.[id]||0;if(count){const x=22+(b*19)%58,y=24+(b*23)%55;structures.push(`<span class="planet-object city" style="left:${x}%;top:${y}%">${icon}</span>`);b++}}
+$('planet-structures').innerHTML=structures.join('');
+$('ring-one').classList.toggle('hidden',owned<3);
+$('ring-two').classList.toggle('hidden',owned<8||stage<2);
+
 $('upgrades').innerHTML=state.upgrades.map(u=>`<button class="upgrade" data-id="${u.id}" ${state.energy<u.cost||busy?'disabled':''}><div class="uhead"><span class="icon">${u.icon}</span><div style="min-width:0;flex:1"><div class="uname">${u.name}</div><div class="desc">${u.desc}</div></div><div class="muted">LV.${u.owned}</div></div><div class="ufoot"><span style="color:#ffd18c">◈ ${fmt(u.cost)}</span><span class="green">+${fmt(u.rate)}/с</span></div></button>`).join('');
 let done=state.achievement_catalog.filter(a=>a.unlocked).length;$('ach-count').textContent=done+' / '+state.achievement_catalog.length+' открыто';$('achievements').innerHTML=state.achievement_catalog.map(a=>`<div class="achievement ${a.unlocked?'':'locked'}"><span class="achicon">${a.icon}</span><div><div class="uname">${a.name}</div><div class="small">${a.desc}</div><div class="small">${a.unlocked?'✓ ОТКРЫТО':'🔒 ЗАКРЫТО'}</div></div></div>`).join('');
 $('daily').disabled=!state.daily_available||busy;$('daily').textContent=state.daily_available?'ЗАБРАТЬ':'ПОЛУЧЕНО';$('status').textContent='● СИНХРОНИЗИРОВАНО';}
 async function refresh(){state=await api('/api/state');render();if(state.offline>0)notify('🌙 Оффлайн-добыча: +'+fmt(state.offline)+' энергии');}
 function notify(t){$('notice').textContent=t}
 async function act(action,upgrade_id){if(busy)return;busy=true;render();try{state=await api('/api/action',{action,upgrade_id});render();if(action==='buy')notify('Модуль успешно установлен!');if(action==='daily')notify('🎁 Получено 250 энергии!')}catch(e){notify(e.message)}finally{busy=false;render()}}
-$('planet').addEventListener('click',()=>act('click'));
+$('planet').addEventListener('click',e=>{
+const rect=$('planet').getBoundingClientRect();const wave=document.createElement('span');wave.className='planet-wave';
+wave.style.left=(e.clientX?e.clientX-rect.left:rect.width/2)+'px';wave.style.top=(e.clientY?e.clientY-rect.top:rect.height/2)+'px';
+$('planet').appendChild(wave);setTimeout(()=>wave.remove(),850);act('click');
+});
 $('upgrades').addEventListener('click',e=>{let b=e.target.closest('[data-id]');if(b)act('buy',b.dataset.id)});
 $('daily').addEventListener('click',()=>act('daily'));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',async()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['shop','ach','top'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab));if(b.dataset.tab==='top'){try{let rows=await api('/api/leaderboard');$('leaderboard').innerHTML=rows.map((r,i)=>`<div style="padding:9px;border-bottom:1px solid #2c4164;display:flex;justify-content:space-between"><span>${i+1}. ${r.name}</span><b>${fmt(r.total)} ✨</b></div>`).join('')||'Пока нет игроков'}catch(e){$('leaderboard').textContent=e.message}}}));
