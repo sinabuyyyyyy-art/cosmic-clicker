@@ -124,6 +124,13 @@ body.modal-open{overflow:hidden}
  .modal-content{padding:9px}
 }
 
+
+/* Smooth content transition when switching bottom-sheet tabs. */
+.modal-content .section.sheet-exit{animation:sectionDown .17s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.modal-content .section.sheet-enter{animation:sectionUp .23s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sectionDown{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(34px)}}
+@keyframes sectionUp{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}
+
 </style>
 </head>
 <body>
@@ -242,7 +249,25 @@ body.modal-open{overflow:hidden}
  $('upgrades').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)act('buy',b.dataset.id)});
  $('daily').addEventListener('click',()=>act('daily'));
  const tabTitles={shop:'УЛУЧШЕНИЯ',research:'ИССЛЕДОВАНИЯ',expeditions:'ЭКСПЕДИЦИИ',galaxy:'ГАЛАКТИКА',ach:'ДОСТИЖЕНИЯ',top:'РЕЙТИНГ'};
- function showTab(tab){const allowed=['shop','research','expeditions','galaxy','ach','top'];if(!allowed.includes(tab))return;document.querySelectorAll('.dock-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));['shop','research','expeditions','galaxy','ach','top'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));$('modalTitle').textContent=tabTitles[tab];$('modalBackdrop').classList.remove('hidden','closing');$('modalBackdrop').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');if(tab==='top')loadTop()}
+ let activeTab=null,tabSwitching=false;
+ function showTab(tab){
+  const allowed=['shop','research','expeditions','galaxy','ach','top'];if(!allowed.includes(tab))return;
+  const backdrop=$('modalBackdrop');
+  document.querySelectorAll('.dock-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+  backdrop.classList.remove('hidden','closing');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
+  if(activeTab===tab){if(tab==='top')loadTop();return}
+  const reveal=()=>{
+   ['shop','research','expeditions','galaxy','ach','top'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));
+   const next=$(tab);next.classList.remove('sheet-enter');void next.offsetWidth;next.classList.add('sheet-enter');
+   $('modalTitle').textContent=tabTitles[tab];activeTab=tab;tabSwitching=false;
+   if(tab==='top')loadTop();
+  };
+  if(activeTab&& !tabSwitching){
+   tabSwitching=true;
+   const current=$(activeTab);current.classList.remove('sheet-enter');current.classList.add('sheet-exit');
+   setTimeout(()=>{current.classList.remove('sheet-exit');reveal()},170);
+  }else if(!tabSwitching){reveal()}
+ }
  function closeModal(){const backdrop=$('modalBackdrop');if(backdrop.classList.contains('hidden'))return;backdrop.classList.add('closing');backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');document.querySelectorAll('.dock-item').forEach(x=>x.classList.remove('active'));setTimeout(()=>{backdrop.classList.add('hidden');backdrop.classList.remove('closing')},170)}
  $('closeModal').addEventListener('click',closeModal);$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
  document.querySelectorAll('.dock-item').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
