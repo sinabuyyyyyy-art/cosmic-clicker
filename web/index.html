@@ -138,7 +138,7 @@ body.modal-open{overflow:hidden}
 <header class="top">
  <div class="headrow">
   <div><div class="kicker">✦ ЖИВАЯ ПЛАНЕТА · GALACTIC FRONTIER</div><div class="brand">COSMIC<span> CLICKER</span></div></div>
-  <div><div class="actions"><button class="round" id="rankBtn" aria-label="Рейтинг">🏆</button><button class="round" id="bonusBtn" aria-label="Награда">🎁</button><button class="round" id="settingsBtn" aria-label="Настройки">⚙</button></div><div class="status" id="status">● ПОДКЛЮЧЕНИЕ</div></div>
+  <div><div class="actions"><button class="round" id="rankBtn" aria-label="Рейтинг">🏆</button><button class="round" id="settingsBtn" aria-label="Настройки">⚙</button></div><div class="status" id="status">● ПОДКЛЮЧЕНИЕ</div></div>
  </div>
  <div class="stats">
   <div class="stat"><div class="label">ЗВЁЗДНАЯ ПЫЛЬ</div><div class="value cyan" id="energy">—</div></div>
@@ -203,12 +203,21 @@ body.modal-open{overflow:hidden}
 </section>
 <section id="top" class="panel section hidden">
  <div class="section-title">КОМАНДИРЫ ГАЛАКТИКИ</div><div class="section-sub">Рейтинг по собранной звёздной пыли.</div><div id="leaderboard" class="section-sub" style="margin-top:12px">Загрузка рейтинга…</div>
+</section>
+<section id="settings" class="panel section hidden">
+ <div class="section-title">НАСТРОЙКИ</div>
+ <div class="section-sub">Настрой звучание космической станции.</div>
+ <div class="achievement" style="margin-top:13px;display:block">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+   <div><div class="uname">🔊 Звук</div><div class="small">Громкость звуковых эффектов</div></div>
+   <output id="soundValue" class="cyan" style="font-weight:900;min-width:42px;text-align:right">50%</output>
+  </div>
+  <input id="soundVolume" type="range" min="0" max="100" step="1" value="50" style="width:100%;margin:16px 0 5px;accent-color:#65e8f2">
+  <div class="small">Звуки касания планеты и переключения окон · музыка появится позже</div>
+ </div>
+ <button class="button" id="soundTest" style="margin-top:12px;width:100%">ПРОВЕРИТЬ ЗВУК</button>
 </section></div>
  </section>
-</div>
-<div class="panel daily">
- <div><div class="section-title">🎁 ЕЖЕДНЕВНЫЙ ПОДАРОК</div><div class="section-sub">Забирай 250 звёздной пыли раз в день.</div></div>
- <button class="button" id="daily">ЗАБРАТЬ</button>
 </div>
 <div class="notice" id="notice" aria-live="polite">ЭОН ждёт твоего прикосновения, командир.</div>
 <div class="footer">COSMIC CLICKER · PLANET EON · BUILD 2.1</div>
@@ -241,32 +250,43 @@ body.modal-open{overflow:hidden}
   $('upgrades').innerHTML=state.upgrades.map(u=>`<button class="upgrade" data-id="${u.id}" ${state.energy<u.cost||busy?'disabled':''}><div class="uhead"><span class="uicon">${u.icon}</span><div style="min-width:0;flex:1"><div class="uname">${u.name}</div><div class="desc">${u.desc}</div></div><div class="label">LV.${u.owned}</div></div><div class="ufoot"><span class="gold">✦ ${fmt(u.cost)}</span><span class="green">+${fmt(u.rate)}/с</span></div></button>`).join('');
   const done=state.achievement_catalog.filter(a=>a.unlocked).length;$('ach-count').textContent=done+' / '+state.achievement_catalog.length+' достижений открыто';
   $('achievements').innerHTML=state.achievement_catalog.map(a=>`<div class="achievement ${a.unlocked?'':'locked'}"><span class="achicon">${a.icon}</span><div><div class="uname">${a.name}</div><div class="small">${a.desc}</div><div class="small">${a.unlocked?'✓ ОТКРЫТО':'🔒 ЗАКРЫТО'}</div></div></div>`).join('');
-  $('daily').disabled=!state.daily_available||busy;$('daily').textContent=state.daily_available?'ЗАБРАТЬ':'ПОЛУЧЕНО';$('status').textContent='● СИНХРОНИЗИРОВАНО';
+  $('status').textContent='● СИНХРОНИЗИРОВАНО';
  }
  async function refresh(){state=await api('/api/state');render();if(state.offline>0)notify('🌙 Пока тебя не было, добыто '+fmt(state.offline)+' звёздной пыли.')}
- async function act(action,upgrade_id){if(busy)return;busy=true;render();try{state=await api('/api/action',{action,upgrade_id});render();if(action==='buy')notify('Модуль установлен на ЭОН!');if(action==='daily')notify('🎁 Получено 250 звёздной пыли!')}catch(e){notify(e.message)}finally{busy=false;render()}}
- window.eonTapPlanet=(x,y)=>{const r=$('planet').getBoundingClientRect(),w=document.createElement('span');w.className='wave';w.style.left=(x-r.left)+'px';w.style.top=(y-r.top)+'px';$('planet').appendChild(w);setTimeout(()=>w.remove(),850);act('click')};
+ async function act(action,upgrade_id){if(busy)return;busy=true;render();try{state=await api('/api/action',{action,upgrade_id});render();if(action==='buy')notify('Модуль установлен на ЭОН!');}catch(e){notify(e.message)}finally{busy=false;render()}}
+ window.eonTapPlanet=(x,y)=>{playTone(430+Math.random()*180,.055,'sine');const r=$('planet').getBoundingClientRect(),w=document.createElement('span');w.className='wave';w.style.left=(x-r.left)+'px';w.style.top=(y-r.top)+'px';$('planet').appendChild(w);setTimeout(()=>w.remove(),850);act('click')};
  $('upgrades').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)act('buy',b.dataset.id)});
- $('daily').addEventListener('click',()=>act('daily'));
- const tabTitles={shop:'УЛУЧШЕНИЯ',research:'ИССЛЕДОВАНИЯ',expeditions:'ЭКСПЕДИЦИИ',galaxy:'ГАЛАКТИКА',ach:'ДОСТИЖЕНИЯ',top:'РЕЙТИНГ'};
+ 
+ const tabTitles={shop:'УЛУЧШЕНИЯ',research:'ИССЛЕДОВАНИЯ',expeditions:'ЭКСПЕДИЦИИ',galaxy:'ГАЛАКТИКА',ach:'ДОСТИЖЕНИЯ',top:'РЕЙТИНГ',settings:'НАСТРОЙКИ'};
+
+ // Local sound prototype: volume is saved on this device.
+ let soundVolume=Number(localStorage.getItem('cosmicSoundVolume')??50);
+ function playTone(freq=520,duration=.075,type='sine'){
+  if(soundVolume<=0)return;
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(Math.max(.0001,soundVolume/100*.055),now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.01);osc.onended=()=>ctx.close()}catch(e){}
+ }
+ function syncSoundControl(){$('soundVolume').value=String(soundVolume);$('soundValue').textContent=soundVolume+'%'}
+ syncSoundControl();
+ $('soundVolume').addEventListener('input',e=>{soundVolume=Number(e.target.value);localStorage.setItem('cosmicSoundVolume',String(soundVolume));syncSoundControl()});
+ $('soundTest').addEventListener('click',()=>playTone(660,.14,'sine'));
  let activeTab=null,tabSwitching=false;
  function showTab(tab){
-  const allowed=['shop','research','expeditions','galaxy','ach','top'];if(!allowed.includes(tab))return;
+  const allowed=['shop','research','expeditions','galaxy','ach','top','settings'];if(!allowed.includes(tab))return;
   const backdrop=$('modalBackdrop');
   document.querySelectorAll('.dock-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
   backdrop.classList.remove('hidden','closing');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');
   if(activeTab===tab){if(tab==='top')loadTop();return}
   const modalWindow=backdrop.querySelector('.modal-window');
   const reveal=(animate=true)=>{
-   ['shop','research','expeditions','galaxy','ach','top'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));
+   ['shop','research','expeditions','galaxy','ach','top','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));
    $('modalTitle').textContent=tabTitles[tab];activeTab=tab;tabSwitching=false;
    modalWindow.classList.remove('sheet-switch-exit','sheet-switch-enter');
-   if(animate){void modalWindow.offsetWidth;modalWindow.classList.add('sheet-switch-enter')}
+   if(animate){void modalWindow.offsetWidth;modalWindow.classList.add('sheet-switch-enter');playTone(520,.10,'sine')}
    if(tab==='top')loadTop();
   };
   if(activeTab&&!tabSwitching){
    tabSwitching=true;
-   modalWindow.classList.remove('sheet-switch-enter');modalWindow.classList.add('sheet-switch-exit');
+   modalWindow.classList.remove('sheet-switch-enter');modalWindow.classList.add('sheet-switch-exit');playTone(260,.09,'triangle');
    setTimeout(()=>reveal(true),190);
   }else if(!tabSwitching){reveal(false)}
  }
@@ -274,8 +294,8 @@ body.modal-open{overflow:hidden}
  $('closeModal').addEventListener('click',closeModal);$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
  document.querySelectorAll('.dock-item').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
  async function loadTop(){try{const rows=await api('/api/leaderboard');$('leaderboard').innerHTML=rows.map((r,i)=>`<div style="padding:10px 0;border-bottom:1px solid #39305f;display:flex;justify-content:space-between;gap:10px"><span>${i+1}. ${r.name}</span><b class="cyan">${fmt(r.total)} ✦</b></div>`).join('')||'Пока нет игроков'}catch(e){$('leaderboard').textContent=e.message}}
- $('rankBtn').addEventListener('click',()=>showTab('top'));$('bonusBtn').addEventListener('click',()=>{$('daily').scrollIntoView({behavior:'smooth',block:'center'});notify('Ежедневный подарок ждёт тебя ниже.')});
- $('settingsBtn').addEventListener('click',()=>notify('Настройки Telegram управляются через приложение. Прогресс хранится на сервере.'));
+ $('rankBtn').addEventListener('click',()=>showTab('top'));
+ $('settingsBtn').addEventListener('click',()=>showTab('settings'));
  async function boot(){try{await refresh()}catch(e){$('status').textContent='● НЕТ СВЯЗИ';notify(e.message+' — проверь API и DEV_MODE.')}}
  boot();setInterval(()=>{if(!document.hidden)refresh().catch(()=>{})},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().catch(()=>{})});
 })();
