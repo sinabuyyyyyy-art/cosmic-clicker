@@ -77,6 +77,53 @@ body.modal-open{overflow:hidden}
 @keyframes turn{to{transform:rotate(360deg)}}@keyframes atmos{50%{opacity:.45;filter:brightness(1.6)}}@keyframes veins{50%{opacity:1;filter:brightness(1.9)}}@keyframes halo{50%{transform:scale(1.13);opacity:.65}}@keyframes wave{to{width:190px;height:190px;opacity:0}}
 @media(max-width:430px){.wrap{padding:9px}.top,.panel{border-radius:15px}.top,.section{padding:12px}.grid{grid-template-columns:1fr}.planet-wrap{height:225px}.planet{width:158px;height:158px}.brand{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Bottom sheet: keep the planet and resource counters visible behind panels. */
+.modal-backdrop{
+  inset:auto 0 calc(78px + env(safe-area-inset-bottom)) 0;
+  height:min(42vh,420px);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:0 8px;
+  background:transparent;
+  backdrop-filter:none;
+  pointer-events:none;
+  animation:none;
+}
+.modal-window{
+  width:min(760px,100%);
+  max-height:100%;
+  margin:0 auto;
+  border-radius:22px 22px 16px 16px;
+  pointer-events:auto;
+  animation:sheetUp .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.modal-header{flex:0 0 auto;padding:12px 16px 11px}
+.modal-header:before{
+  content:"";
+  position:absolute;
+  top:6px;
+  left:50%;
+  width:38px;
+  height:4px;
+  border-radius:8px;
+  background:#8273a9;
+  transform:translateX(-50%);
+  opacity:.75;
+}
+.modal-header{position:relative;padding-top:18px}
+.modal-content{min-height:0}
+.modal-backdrop.closing{animation:none}
+.modal-backdrop.closing .modal-window{animation:sheetDown .17s ease both}
+@keyframes sheetUp{from{opacity:.7;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes sheetDown{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(100%)}}
+@media(max-height:650px){
+ .modal-backdrop{height:38vh}
+ .modal-header{padding-top:15px;padding-bottom:8px}
+ .modal-content{padding:9px}
+}
+
 </style>
 </head>
 <body>
