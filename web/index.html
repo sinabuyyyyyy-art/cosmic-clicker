@@ -287,19 +287,19 @@ body.modal-open{overflow:hidden}
  try{soundPrefs={...soundPrefs,...JSON.parse(localStorage.getItem('cosmicSoundPrefs')||'{}')}}catch(e){}
  const soundEnabled={music:true,planet:true,ui:true};
  try{Object.assign(soundEnabled,JSON.parse(localStorage.getItem('cosmicSoundEnabled')||'{}'))}catch(e){}
- let audioCtx=null,musicNodes=[];
+ let audioCtx=null,musicNodes=[],musicMaster=null;
  function saveSoundPrefs(){localStorage.setItem('cosmicSoundPrefs',JSON.stringify(soundPrefs));localStorage.setItem('cosmicSoundEnabled',JSON.stringify(soundEnabled))}
  function audioContext(){if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;audioCtx=new Ctx()}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx}
  function channelLevel(name){return soundEnabled[name]?(Number(soundPrefs[name]||0)/100):0}
- function updateMusicLevel(){if(!musicNodes.length)return;const ctx=audioContext();if(!ctx)return;const level=channelLevel('music')*.12;musicNodes.forEach((node,i)=>node.gain.gain.setTargetAtTime(level*(i===0?1:.55),ctx.currentTime,.8))}
+ function updateMusicLevel(){if(!musicMaster)return;const ctx=audioContext();if(!ctx)return;musicMaster.gain.setTargetAtTime(channelLevel('music')*.12,ctx.currentTime,.8)}
  function startAmbientMusic(){
   const ctx=audioContext();if(!ctx||musicNodes.length)return;
-  const master=ctx.createGain();master.gain.value=channelLevel('music')*.12;master.connect(ctx.destination);
+  const master=ctx.createGain();musicMaster=master;master.gain.value=channelLevel('music')*.12;master.connect(ctx.destination);
   // Original, generated ambient pad: a soft Cmaj7 drone with slow, slightly detuned harmonics.
   [[65.41,'sine',1],[98,'sine',.48],[130.81,'triangle',.24],[164.81,'sine',.22],[246.94,'sine',.12]].forEach(([freq,type,vol],i)=>{
-   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=freq*(i===4?1.003:1);gain.gain.value=vol*(i===0?1:.55);osc.connect(gain);gain.connect(master);osc.start();musicNodes.push({osc,gain:master});
+   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=freq*(i===4?1.003:1);gain.gain.value=vol*(i===0?1:.55);osc.connect(gain);gain.connect(master);osc.start();musicNodes.push(osc);
   });
-  const lfo=ctx.createOscillator(),lfoGain=ctx.createGain();lfo.frequency.value=.055;lfoGain.gain.value=.025;lfo.connect(lfoGain);lfoGain.connect(master.gain);lfo.start();musicNodes.push({osc:lfo,gain:master});
+  const lfo=ctx.createOscillator(),lfoGain=ctx.createGain();lfo.frequency.value=.055;lfoGain.gain.value=.025;lfo.connect(lfoGain);lfoGain.connect(master.gain);lfo.start();musicNodes.push(lfo);
  }
  function playTone(freq=520,duration=.075,type='sine',channel='ui'){
   const ctx=audioContext();if(!ctx||channelLevel(channel)<=0)return;
