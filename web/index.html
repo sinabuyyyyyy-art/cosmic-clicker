@@ -295,11 +295,47 @@ body.modal-open{overflow:hidden}
  function startAmbientMusic(){
   const ctx=audioContext();if(!ctx||musicNodes.length)return;
   const master=ctx.createGain();musicMaster=master;master.gain.value=channelLevel('music')*.12;master.connect(ctx.destination);
-  // Original, generated ambient pad: a soft Cmaj7 drone with slow, slightly detuned harmonics.
-  [[65.41,'sine',1],[98,'sine',.48],[130.81,'triangle',.24],[164.81,'sine',.22],[246.94,'sine',.12]].forEach(([freq,type,vol],i)=>{
-   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=freq*(i===4?1.003:1);gain.gain.value=vol*(i===0?1:.55);osc.connect(gain);gain.connect(master);osc.start();musicNodes.push(osc);
-  });
-  const lfo=ctx.createOscillator(),lfoGain=ctx.createGain();lfo.frequency.value=.055;lfoGain.gain.value=.025;lfo.connect(lfoGain);lfoGain.connect(master.gain);lfo.start();musicNodes.push(lfo);
+  // Original calm space theme: a changing four-chord progression with a gentle bell-like melody.
+  const beat=.52,stepsPerBar=8,barCount=4,loopSteps=stepsPerBar*barCount;
+  const chords=[
+   [130.81,164.81,196.00,246.94], // Cmaj7
+   [110.00,130.81,164.81,196.00], // Am7
+   [87.31,130.81,174.61,220.00],  // Fmaj7
+   [98.00,146.83,196.00,220.00]   // Gsus2
+  ];
+  const melody=[
+   [523.25,null,659.25,783.99,null,659.25,587.33,null],
+   [493.88,null,587.33,659.25,null,783.99,659.25,null],
+   [523.25,null,698.46,659.25,null,523.25,440.00,null],
+   [493.88,null,587.33,659.25,null,587.33,493.88,null]
+  ];
+  function note(freq,time,duration,volume,wave='sine'){
+   const osc=ctx.createOscillator(),env=ctx.createGain(),tone=ctx.createGain();
+   osc.type=wave;osc.frequency.setValueAtTime(freq,time);
+   tone.gain.value=volume;env.gain.setValueAtTime(.0001,time);
+   env.gain.linearRampToValueAtTime(1,time+.12);
+   env.gain.setValueAtTime(.72,time+Math.max(.13,duration-.18));
+   env.gain.exponentialRampToValueAtTime(.0001,time+duration);
+   osc.connect(tone);tone.connect(env);env.connect(master);
+   osc.start(time);osc.stop(time+duration+.03);
+   osc.onended=()=>{osc.disconnect();tone.disconnect();env.disconnect()};
+  }
+  let step=0,nextTime=ctx.currentTime+.12;
+  function schedule(){
+   while(nextTime<ctx.currentTime+.22){
+    const bar=Math.floor(step/stepsPerBar)%barCount,beatInBar=step%stepsPerBar;
+    if(beatInBar===0){
+     chords[bar].forEach((freq,i)=>note(freq,nextTime,beat*7.7,[.16,.09,.075,.045][i],'sine'));
+     note(chords[bar][0]/2,nextTime,beat*7.5,.20,'sine');
+    }
+    const lead=melody[bar][beatInBar];
+    if(lead)note(lead,nextTime,beat*1.72,.19,'sine');
+    if(beatInBar===2||beatInBar===6)note(chords[bar][2]*2,nextTime,beat*1.1,.035,'sine');
+    step=(step+1)%loopSteps;nextTime+=beat;
+   }
+  }
+  schedule();
+  const timer=setInterval(schedule,90);musicNodes.push({stop:()=>clearInterval(timer)});
  }
  function playTone(freq=520,duration=.075,type='sine',channel='ui'){
   const ctx=audioContext();if(!ctx||channelLevel(channel)<=0)return;
