@@ -131,6 +131,19 @@ body.modal-open{overflow:hidden}
 @keyframes sheetSwitchDown{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(calc(100% + 24px))}}
 @keyframes sheetSwitchUp{from{opacity:0;transform:translateY(calc(100% + 24px))}to{opacity:1;transform:translateY(0)}}
 
+
+.sound-list{display:grid;gap:10px;margin-top:12px}
+.sound-row{padding:13px;border:1px solid #453967;border-radius:14px;background:linear-gradient(145deg,#241e46,#15112d)}
+.sound-row-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sound-name{font-size:12px;font-weight:850;color:#f5f1ff}
+.sound-toggle{position:relative;width:38px;height:34px;display:grid;place-items:center;border:1px solid #5b4b80;border-radius:10px;background:#17122f;color:#fff;font-size:17px;cursor:pointer}
+.sound-toggle.muted{color:#8e86a5;opacity:.85}
+.sound-toggle.muted:after{content:"";position:absolute;width:27px;height:3px;background:#ff4d65;border-radius:4px;transform:rotate(-48deg);box-shadow:0 0 5px #ff4d65}
+.sound-slider-line{display:flex;align-items:center;gap:10px;margin:10px 0 5px}
+.sound-slider{flex:1;min-width:0;accent-color:#65e8f2}
+.sound-slider-line output{width:38px;text-align:right;font-size:11px;font-weight:850;color:#65e8f2;font-variant-numeric:tabular-nums}
+.sound-slider:disabled{opacity:.35}
+
 </style>
 </head>
 <body>
@@ -207,15 +220,24 @@ body.modal-open{overflow:hidden}
 <section id="settings" class="panel section hidden">
  <div class="section-title">НАСТРОЙКИ</div>
  <div class="section-sub">Настрой звучание космической станции.</div>
- <div class="achievement" style="margin-top:13px;display:block">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-   <div><div class="uname">🔊 Звук</div><div class="small">Громкость звуковых эффектов</div></div>
-   <output id="soundValue" class="cyan" style="font-weight:900;min-width:42px;text-align:right">50%</output>
+ <div class="section-sub" style="margin:12px 0 10px">Громкость и включение каждого канала настраиваются отдельно.</div>
+ <div class="sound-list">
+  <div class="sound-row">
+   <div class="sound-row-head"><div class="sound-name">🎼 Фоновая музыка</div><button class="sound-toggle" data-sound-toggle="music" aria-label="Включить или выключить музыку" aria-pressed="true">🔊</button></div>
+   <div class="sound-slider-line"><input class="sound-slider" data-sound-slider="music" type="range" min="0" max="100" value="28"><output data-sound-value="music">28%</output></div>
+   <div class="small">Спокойная космическая атмосфера, играет циклично.</div>
   </div>
-  <input id="soundVolume" type="range" min="0" max="100" step="1" value="50" style="width:100%;margin:16px 0 5px;accent-color:#65e8f2">
-  <div class="small">Звуки касания планеты и переключения окон · музыка появится позже</div>
+  <div class="sound-row">
+   <div class="sound-row-head"><div class="sound-name">🪐 Касание планеты</div><button class="sound-toggle" data-sound-toggle="planet" aria-label="Включить или выключить звук касания" aria-pressed="true">🔊</button></div>
+   <div class="sound-slider-line"><input class="sound-slider" data-sound-slider="planet" type="range" min="0" max="100" value="45"><output data-sound-value="planet">45%</output></div>
+   <div class="small">Короткий мягкий импульс при добыче звёздной пыли.</div>
+  </div>
+  <div class="sound-row">
+   <div class="sound-row-head"><div class="sound-name">✨ Интерфейс</div><button class="sound-toggle" data-sound-toggle="ui" aria-label="Включить или выключить звуки интерфейса" aria-pressed="true">🔊</button></div>
+   <div class="sound-slider-line"><input class="sound-slider" data-sound-slider="ui" type="range" min="0" max="100" value="35"><output data-sound-value="ui">35%</output></div>
+   <div class="small">Открытие и переключение окон.</div>
+  </div>
  </div>
- <button class="button" id="soundTest" style="margin-top:12px;width:100%">ПРОВЕРИТЬ ЗВУК</button>
 </section></div>
  </section>
 </div>
@@ -254,21 +276,50 @@ body.modal-open{overflow:hidden}
  }
  async function refresh(){state=await api('/api/state');render();if(state.offline>0)notify('🌙 Пока тебя не было, добыто '+fmt(state.offline)+' звёздной пыли.')}
  async function act(action,upgrade_id){if(busy)return;busy=true;render();try{state=await api('/api/action',{action,upgrade_id});render();if(action==='buy')notify('Модуль установлен на ЭОН!');}catch(e){notify(e.message)}finally{busy=false;render()}}
- window.eonTapPlanet=(x,y)=>{playTone(430+Math.random()*180,.055,'sine');const r=$('planet').getBoundingClientRect(),w=document.createElement('span');w.className='wave';w.style.left=(x-r.left)+'px';w.style.top=(y-r.top)+'px';$('planet').appendChild(w);setTimeout(()=>w.remove(),850);act('click')};
+ window.eonTapPlanet=(x,y)=>{playTone(430+Math.random()*180,.07,'sine','planet');const r=$('planet').getBoundingClientRect(),w=document.createElement('span');w.className='wave';w.style.left=(x-r.left)+'px';w.style.top=(y-r.top)+'px';$('planet').appendChild(w);setTimeout(()=>w.remove(),850);act('click')};
  $('upgrades').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)act('buy',b.dataset.id)});
  
  const tabTitles={shop:'УЛУЧШЕНИЯ',research:'ИССЛЕДОВАНИЯ',expeditions:'ЭКСПЕДИЦИИ',galaxy:'ГАЛАКТИКА',ach:'ДОСТИЖЕНИЯ',top:'РЕЙТИНГ',settings:'НАСТРОЙКИ'};
 
- // Local sound prototype: volume is saved on this device.
- let soundVolume=Number(localStorage.getItem('cosmicSoundVolume')??50);
- function playTone(freq=520,duration=.075,type='sine'){
-  if(soundVolume<=0)return;
-  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(Math.max(.0001,soundVolume/100*.055),now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.01);osc.onended=()=>ctx.close()}catch(e){}
+ // Separate local audio channels. Preferences are stored on this device.
+ const soundDefaults={music:28,planet:45,ui:35};
+ let soundPrefs={...soundDefaults};
+ try{soundPrefs={...soundPrefs,...JSON.parse(localStorage.getItem('cosmicSoundPrefs')||'{}')}}catch(e){}
+ const soundEnabled={music:true,planet:true,ui:true};
+ try{Object.assign(soundEnabled,JSON.parse(localStorage.getItem('cosmicSoundEnabled')||'{}'))}catch(e){}
+ let audioCtx=null,musicNodes=[];
+ function saveSoundPrefs(){localStorage.setItem('cosmicSoundPrefs',JSON.stringify(soundPrefs));localStorage.setItem('cosmicSoundEnabled',JSON.stringify(soundEnabled))}
+ function audioContext(){if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;audioCtx=new Ctx()}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx}
+ function channelLevel(name){return soundEnabled[name]?(Number(soundPrefs[name]||0)/100):0}
+ function updateMusicLevel(){if(!musicNodes.length)return;const ctx=audioContext();if(!ctx)return;const level=channelLevel('music')*.12;musicNodes.forEach((node,i)=>node.gain.gain.setTargetAtTime(level*(i===0?1:.55),ctx.currentTime,.8))}
+ function startAmbientMusic(){
+  const ctx=audioContext();if(!ctx||musicNodes.length)return;
+  const master=ctx.createGain();master.gain.value=channelLevel('music')*.12;master.connect(ctx.destination);
+  // Original, generated ambient pad: a soft Cmaj7 drone with slow, slightly detuned harmonics.
+  [[65.41,'sine',1],[98,'sine',.48],[130.81,'triangle',.24],[164.81,'sine',.22],[246.94,'sine',.12]].forEach(([freq,type,vol],i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.value=freq*(i===4?1.003:1);gain.gain.value=vol*(i===0?1:.55);osc.connect(gain);gain.connect(master);osc.start();musicNodes.push({osc,gain:master});
+  });
+  const lfo=ctx.createOscillator(),lfoGain=ctx.createGain();lfo.frequency.value=.055;lfoGain.gain.value=.025;lfo.connect(lfoGain);lfoGain.connect(master.gain);lfo.start();musicNodes.push({osc:lfo,gain:master});
  }
- function syncSoundControl(){$('soundVolume').value=String(soundVolume);$('soundValue').textContent=soundVolume+'%'}
- syncSoundControl();
- $('soundVolume').addEventListener('input',e=>{soundVolume=Number(e.target.value);localStorage.setItem('cosmicSoundVolume',String(soundVolume));syncSoundControl()});
- $('soundTest').addEventListener('click',()=>playTone(660,.14,'sine'));
+ function playTone(freq=520,duration=.075,type='sine',channel='ui'){
+  const ctx=audioContext();if(!ctx||channelLevel(channel)<=0)return;
+  const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,now);
+  gain.gain.setValueAtTime(Math.max(.0001,channelLevel(channel)*.055),now);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.01);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+ }
+ function syncSoundControls(){
+  document.querySelectorAll('[data-sound-slider]').forEach(slider=>{const name=slider.dataset.soundSlider;slider.value=String(soundPrefs[name]);slider.disabled=!soundEnabled[name];const out=document.querySelector('[data-sound-value="'+name+'"]');if(out)out.textContent=soundPrefs[name]+'%'});
+  document.querySelectorAll('[data-sound-toggle]').forEach(btn=>{const name=btn.dataset.soundToggle;btn.classList.toggle('muted',!soundEnabled[name]);btn.textContent='🔊';btn.setAttribute('aria-pressed',String(soundEnabled[name]));btn.setAttribute('aria-label',(soundEnabled[name]?'Выключить ':'Включить ')+({music:'музыку',planet:'звук касания планеты',ui:'звуки интерфейса'}[name]))});
+ }
+ syncSoundControls();
+ document.querySelectorAll('[data-sound-slider]').forEach(slider=>slider.addEventListener('input',e=>{const name=e.target.dataset.soundSlider;soundPrefs[name]=Number(e.target.value);saveSoundPrefs();syncSoundControls();if(name==='music')updateMusicLevel()}));
+ document.querySelectorAll('[data-sound-toggle]').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.soundToggle;soundEnabled[name]=!soundEnabled[name];saveSoundPrefs();syncSoundControls();if(name==='music')updateMusicLevel();audioContext()}));
+ // Browsers require a user gesture before audio can start. Start the looping score on first interaction.
+ document.addEventListener('pointerdown',startAmbientMusic,{once:true});
+ document.addEventListener('keydown',startAmbientMusic,{once:true});
+
  let activeTab=null,tabSwitching=false;
  function showTab(tab){
   const allowed=['shop','research','expeditions','galaxy','ach','top','settings'];if(!allowed.includes(tab))return;
@@ -281,12 +332,12 @@ body.modal-open{overflow:hidden}
    ['shop','research','expeditions','galaxy','ach','top','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));
    $('modalTitle').textContent=tabTitles[tab];activeTab=tab;tabSwitching=false;
    modalWindow.classList.remove('sheet-switch-exit','sheet-switch-enter');
-   if(animate){void modalWindow.offsetWidth;modalWindow.classList.add('sheet-switch-enter');playTone(520,.10,'sine')}
+   if(animate){void modalWindow.offsetWidth;modalWindow.classList.add('sheet-switch-enter');playTone(520,.10,'sine','ui')}
    if(tab==='top')loadTop();
   };
   if(activeTab&&!tabSwitching){
    tabSwitching=true;
-   modalWindow.classList.remove('sheet-switch-enter');modalWindow.classList.add('sheet-switch-exit');playTone(260,.09,'triangle');
+   modalWindow.classList.remove('sheet-switch-enter');modalWindow.classList.add('sheet-switch-exit');playTone(260,.09,'triangle','ui');
    setTimeout(()=>reveal(true),190);
   }else if(!tabSwitching){reveal(false)}
  }
