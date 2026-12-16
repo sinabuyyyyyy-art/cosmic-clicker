@@ -12,7 +12,7 @@
 body{margin:0;min-height:100vh;color:#f5f1ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% 34%,#28205b 0,transparent 42%),radial-gradient(ellipse at 10% 5%,#312052 0,transparent 30%),#090719;background-attachment:fixed}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#86eaff 1px,transparent 1px);background-size:57px 57px,91px 91px;background-position:4px 8px,28px 42px}
 button{font:inherit}
-.wrap{position:relative;max-width:760px;margin:auto;padding:14px 14px 30px}
+.wrap{position:relative;max-width:760px;margin:auto;padding:14px 14px calc(112px + env(safe-area-inset-bottom))}
 .top,.panel{background:linear-gradient(145deg,#1b1635ee,#100e24f2);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 35px #03020b55}
 .top{padding:16px;margin-bottom:12px}
 .headrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -42,9 +42,20 @@ button{font:inherit}
 .progress{height:7px;background:#30274f;border-radius:9px;overflow:hidden;margin-top:11px}
 .fill{height:100%;width:0;background:linear-gradient(90deg,#946cff,#54f4e7);box-shadow:0 0 12px #59e9e9}
 .level-line{font-size:10px;color:var(--muted);margin-top:8px}
-.nav{display:flex;gap:5px;overflow:auto;margin:12px 0 0;border-bottom:1px solid var(--line)}
-.tab{white-space:nowrap;background:none;border:0;color:var(--muted);padding:11px 12px;font-size:11px;font-weight:800}
-.tab.active{color:var(--cyan);border-bottom:2px solid var(--cyan)}
+.nav{position:fixed;z-index:25;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#100d25f5,#080616fa);border-top:1px solid #51427e;box-shadow:0 -10px 32px #02010b99;backdrop-filter:blur(16px)}
+.dock-item{min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #39305f;border-radius:13px;background:linear-gradient(145deg,#211a40,#131027);color:#aaa0c5;font-size:clamp(8px,2.1vw,10px);font-weight:850;cursor:pointer;padding:5px 2px;transition:transform .18s,border-color .18s,background .18s,color .18s}
+.dock-item:active{transform:scale(.96)}.dock-item.active{color:#fff;border-color:#65e8f2;background:linear-gradient(145deg,#48317c,#16465c);box-shadow:0 0 18px #56eafa38,inset 0 0 14px #9a6cff22}
+.dock-icon{font-size:22px;line-height:1.1}
+.modal-backdrop{position:fixed;z-index:40;inset:0;display:grid;place-items:center;padding:18px 12px calc(92px + env(safe-area-inset-bottom));background:#05030dcc;backdrop-filter:blur(9px);animation:modalFade .2s ease both}
+.modal-window{width:min(680px,100%);max-height:min(78vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #6b55a5;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#30205c 0,transparent 58%),linear-gradient(155deg,#17122f,#0c0a1c);box-shadow:0 0 38px #7d4cff35,0 24px 80px #000b;animation:modalPop .26s cubic-bezier(.2,.8,.2,1) both}
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid #403461;background:#17112ee8}
+.modal-title{font-size:16px;font-weight:950;letter-spacing:1.5px;margin-top:4px;color:#f7f1ff}
+.close-modal{flex:0 0 auto;font-size:20px;cursor:pointer}
+.modal-content{overflow-y:auto;overscroll-behavior:contain;padding:13px;scrollbar-width:thin;scrollbar-color:#65518e transparent}
+.modal-content .section{margin:0;padding:15px;background:linear-gradient(145deg,#1b1635ee,#100e24f2)}
+@keyframes modalFade{from{opacity:0}to{opacity:1}}@keyframes modalPop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-backdrop.closing{animation:modalFade .16s ease reverse both}.modal-backdrop.closing .modal-window{animation:modalPop .16s ease reverse both}
+body.modal-open{overflow:hidden}
 .section{margin-top:10px;padding:15px}
 .section-title{font-size:12px;font-weight:900;letter-spacing:1px}
 .section-sub{font-size:10px;color:var(--muted);margin-top:5px}
@@ -96,15 +107,13 @@ button{font:inherit}
  <div class="level-line" id="level">УРОВЕНЬ 1 · ПРОБУЖДЕНИЕ ЭОН</div>
 </section>
 
-<nav class="nav">
- <button class="tab active" data-tab="shop">⚙ УЛУЧШЕНИЯ</button>
- <button class="tab" data-tab="research">🔬 ИССЛЕДОВАНИЯ</button>
- <button class="tab" data-tab="expeditions">🚀 ЭКСПЕДИЦИИ</button>
- <button class="tab" data-tab="ach">✦ ДОСТИЖЕНИЯ</button>
- <button class="tab" data-tab="top">🏆 РЕЙТИНГ</button>
-</nav>
-
-<section id="shop" class="panel section">
+<div class="modal-backdrop hidden" id="modalBackdrop" aria-hidden="true">
+ <section class="modal-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <header class="modal-header">
+   <div><div class="kicker">✦ КОСМИЧЕСКАЯ СТАНЦИЯ</div><div class="modal-title" id="modalTitle">УЛУЧШЕНИЯ</div></div>
+   <button class="round close-modal" id="closeModal" aria-label="Закрыть окно">✕</button>
+  </header>
+  <div class="modal-content" id="modalContent"><section id="shop" class="panel section hidden">
  <div class="section-title">РАЗВИТИЕ ЭОН</div><div class="section-sub">Строй добывающие комплексы и пробуждай планету.</div>
  <div class="grid" id="upgrades"></div>
 </section>
@@ -124,18 +133,38 @@ button{font:inherit}
  <div class="achievement" style="margin-top:13px"><span class="achicon">🪐</span><div><div class="uname">Пояс древних астероидов</div><div class="small">Скоро: поиск редких кристаллов и следов исчезнувших цивилизаций.</div></div></div>
  <div class="achievement" style="margin-top:9px"><span class="achicon">🌌</span><div><div class="uname">Туманность Забвения</div><div class="small">Скоро: дальняя экспедиция за пределы известной карты.</div></div></div>
 </section>
+<section id="galaxy" class="panel section hidden">
+ <div class="section-title">КАРТА ГАЛАКТИКИ</div>
+ <div class="section-sub">Исследуй космические системы. Новые миры будут открываться по мере развития ЭОН.</div>
+ <div class="grid">
+  <div class="achievement"><span class="achicon">🪐</span><div><div class="uname">ЭОН · Сектор 001</div><div class="small">Текущая планета · Доступна</div></div><span class="green">●</span></div>
+  <div class="achievement locked"><span class="achicon">🌑</span><div><div class="uname">Ноктис · Сектор 002</div><div class="small">Новая планета · Скоро</div></div><span class="small">🔒</span></div>
+  <div class="achievement locked"><span class="achicon">💠</span><div><div class="uname">Кристаллия · Сектор 003</div><div class="small">Кристаллический мир · Скоро</div></div><span class="small">🔒</span></div>
+  <div class="achievement locked"><span class="achicon">🌋</span><div><div class="uname">Игнис · Сектор 004</div><div class="small">Звезда-планета · Скоро</div></div><span class="small">🔒</span></div>
+ </div>
+ <div class="section-sub" style="margin-top:14px">Карта галактики будет расширяться в следующих обновлениях.</div>
+</section>
 <section id="ach" class="panel section hidden">
  <div class="section-title">ПАМЯТЬ ГАЛАКТИКИ</div><div class="section-sub" id="ach-count"></div><div class="grid" id="achievements"></div>
 </section>
 <section id="top" class="panel section hidden">
  <div class="section-title">КОМАНДИРЫ ГАЛАКТИКИ</div><div class="section-sub">Рейтинг по собранной звёздной пыли.</div><div id="leaderboard" class="section-sub" style="margin-top:12px">Загрузка рейтинга…</div>
-</section>
+</section></div>
+ </section>
+</div>
 <div class="panel daily">
  <div><div class="section-title">🎁 ЕЖЕДНЕВНЫЙ ПОДАРОК</div><div class="section-sub">Забирай 250 звёздной пыли раз в день.</div></div>
  <button class="button" id="daily">ЗАБРАТЬ</button>
 </div>
 <div class="notice" id="notice" aria-live="polite">ЭОН ждёт твоего прикосновения, командир.</div>
-<div class="footer">COSMIC CLICKER · PLANET EON · BUILD 2.0</div>
+<div class="footer">COSMIC CLICKER · PLANET EON · BUILD 2.1</div>
+<nav class="nav" aria-label="Игровое меню">
+ <button class="dock-item" data-tab="shop"><span class="dock-icon">🚀</span><span>Улучшения</span></button>
+ <button class="dock-item" data-tab="research"><span class="dock-icon">🧪</span><span>Исследования</span></button>
+ <button class="dock-item" data-tab="expeditions"><span class="dock-icon">🛰️</span><span>Экспедиции</span></button>
+ <button class="dock-item" data-tab="galaxy"><span class="dock-icon">🪐</span><span>Галактика</span></button>
+ <button class="dock-item" data-tab="ach"><span class="dock-icon">🏆</span><span>Достижения</span></button>
+</nav>
 </main>
 
 <script>
@@ -165,8 +194,11 @@ button{font:inherit}
  window.eonTapPlanet=(x,y)=>{const r=$('planet').getBoundingClientRect(),w=document.createElement('span');w.className='wave';w.style.left=(x-r.left)+'px';w.style.top=(y-r.top)+'px';$('planet').appendChild(w);setTimeout(()=>w.remove(),850);act('click')};
  $('upgrades').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)act('buy',b.dataset.id)});
  $('daily').addEventListener('click',()=>act('daily'));
- function showTab(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));['shop','research','expeditions','ach','top'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));if(tab==='top')loadTop()}
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+ const tabTitles={shop:'УЛУЧШЕНИЯ',research:'ИССЛЕДОВАНИЯ',expeditions:'ЭКСПЕДИЦИИ',galaxy:'ГАЛАКТИКА',ach:'ДОСТИЖЕНИЯ',top:'РЕЙТИНГ'};
+ function showTab(tab){const allowed=['shop','research','expeditions','galaxy','ach','top'];if(!allowed.includes(tab))return;document.querySelectorAll('.dock-item').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));['shop','research','expeditions','galaxy','ach','top'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));$('modalTitle').textContent=tabTitles[tab];$('modalBackdrop').classList.remove('hidden','closing');$('modalBackdrop').setAttribute('aria-hidden','false');document.body.classList.add('modal-open');if(tab==='top')loadTop()}
+ function closeModal(){const backdrop=$('modalBackdrop');if(backdrop.classList.contains('hidden'))return;backdrop.classList.add('closing');backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');document.querySelectorAll('.dock-item').forEach(x=>x.classList.remove('active'));setTimeout(()=>{backdrop.classList.add('hidden');backdrop.classList.remove('closing')},170)}
+ $('closeModal').addEventListener('click',closeModal);$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+ document.querySelectorAll('.dock-item').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
  async function loadTop(){try{const rows=await api('/api/leaderboard');$('leaderboard').innerHTML=rows.map((r,i)=>`<div style="padding:10px 0;border-bottom:1px solid #39305f;display:flex;justify-content:space-between;gap:10px"><span>${i+1}. ${r.name}</span><b class="cyan">${fmt(r.total)} ✦</b></div>`).join('')||'Пока нет игроков'}catch(e){$('leaderboard').textContent=e.message}}
  $('rankBtn').addEventListener('click',()=>showTab('top'));$('bonusBtn').addEventListener('click',()=>{$('daily').scrollIntoView({behavior:'smooth',block:'center'});notify('Ежедневный подарок ждёт тебя ниже.')});
  $('settingsBtn').addEventListener('click',()=>notify('Настройки Telegram управляются через приложение. Прогресс хранится на сервере.'));
