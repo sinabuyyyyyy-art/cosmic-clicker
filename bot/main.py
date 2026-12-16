@@ -88,7 +88,7 @@ def init_db():
             c.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS daily_at TEXT")
         c.execute("CREATE TABLE IF NOT EXISTS maintenance_flags(flag TEXT PRIMARY KEY, executed_at DOUBLE PRECISION NOT NULL)")
         reset = c.execute(
-            "INSERT INTO maintenance_flags(flag, executed_at) VALUES(?, ?) ON CONFLICT(flag) DO NOTHING",
+            sql("INSERT INTO maintenance_flags(flag, executed_at) VALUES(?, ?) ON CONFLICT(flag) DO NOTHING"),
             ("reset_all_player_progress_2026_12_16", time.time())
         )
         if reset.rowcount == 1:
