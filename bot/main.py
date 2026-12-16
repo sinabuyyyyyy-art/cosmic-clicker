@@ -86,6 +86,17 @@ def init_db():
         c.execute("CREATE INDEX IF NOT EXISTS players_total_idx ON players(total DESC)")
         if USE_POSTGRES:
             c.execute("ALTER TABLE players ADD COLUMN IF NOT EXISTS daily_at TEXT")
+        c.execute("CREATE TABLE IF NOT EXISTS maintenance_flags(flag TEXT PRIMARY KEY, executed_at DOUBLE PRECISION NOT NULL)")
+        reset = c.execute(
+            "INSERT INTO maintenance_flags(flag, executed_at) VALUES(?, ?) ON CONFLICT(flag) DO NOTHING",
+            ("reset_all_player_progress_2026_12_16", time.time())
+        )
+        if reset.rowcount == 1:
+            now = time.time()
+            c.execute("""UPDATE players SET energy=0,total=0,clicks=0,bought=0,
+                levels='{}',achievements='[]',daily_at=NULL,updated_at=?,last_seen=?""",
+                (now, now))
+            print("[database] One-time player progress reset completed.")
         c.execute("SELECT 1").fetchone()
     print("[database] Connected backend:", "PostgreSQL" if USE_POSTGRES else "SQLite")
 
