@@ -140,7 +140,17 @@ def player_level(total):
     return 1 + int(math.sqrt(max(0,total)/100))
 
 def cost(u, levels):
-    return math.ceil(u["base"]*(u["growth"]**levels.get(u["id"],0)))
+    level = max(0, int(levels.get(u["id"], 0) or 0))
+    growth = u["growth"]
+    # First 5 levels stay accessible; levels 6-15 cost more,
+    # and every level after 15 enters the long-term progression.
+    price = (
+        u["base"]
+        * (growth ** min(level, 5))
+        * ((growth * 1.08) ** min(max(level - 5, 0), 10))
+        * ((growth * 1.12) ** max(level - 15, 0))
+    )
+    return math.ceil(price)
 
 def award(p):
     levels = json.loads(p["levels"])
