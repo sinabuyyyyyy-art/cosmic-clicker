@@ -294,51 +294,67 @@ body.modal-open{overflow:hidden}
  function updateMusicLevel(){if(!musicMaster)return;const ctx=audioContext();if(!ctx)return;musicMaster.gain.setTargetAtTime(channelLevel('music')*.12,ctx.currentTime,.8)}
  function startAmbientMusic(){
   const ctx=audioContext();if(!ctx||musicNodes.length)return;
-  const master=ctx.createGain();musicMaster=master;master.gain.value=channelLevel('music')*.10;master.connect(ctx.destination);
-  // Soft, continuous space ambient: warm major-7 chords and a slow legato melody.
+  const master=ctx.createGain();musicMaster=master;master.gain.value=channelLevel('music')*.095;master.connect(ctx.destination);
+  // Calm, gently evolving space theme: warm pads, a flowing melody and a very soft arpeggio.
   const progression=[
    [130.81,164.81,196.00,246.94], // Cmaj7
    [146.83,196.00,220.00,293.66], // G6
    [110.00,130.81,164.81,196.00], // Am7
    [87.31,130.81,174.61,220.00]   // Fmaj7
   ];
-  const padGains=[];
-  const padFreqs=[0,1,2,3].map((voice)=>{
+  const padFreqs=[0,1,2,3].map(voice=>{
    const osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type=voice===0?'sine':'triangle';gain.gain.value=[.20,.105,.075,.045][voice];
+   osc.type='sine';gain.gain.value=[.22,.11,.075,.045][voice];
    osc.connect(gain);gain.connect(master);osc.start();musicNodes.push(osc);return osc.frequency;
   });
   const bass=ctx.createOscillator(),bassGain=ctx.createGain();
-  bass.type='sine';bassGain.gain.value=.12;bass.connect(bassGain);bassGain.connect(master);bass.start();musicNodes.push(bass);
+  bass.type='sine';bassGain.gain.value=.105;bass.connect(bassGain);bassGain.connect(master);bass.start();musicNodes.push(bass);
   let chordIndex=0;
   function changeChord(index){
    const now=ctx.currentTime,notes=progression[index];
-   padFreqs.forEach((param,i)=>param.setTargetAtTime(notes[i],now,1.8));
-   bass.frequency.setTargetAtTime(notes[0]/2,now,2.2);
+   padFreqs.forEach((param,i)=>param.setTargetAtTime(notes[i],now,2.4));
+   bass.frequency.setTargetAtTime(notes[0]/2,now,2.8);
   }
   changeChord(0);
-  const chordTimer=setInterval(()=>{chordIndex=(chordIndex+1)%progression.length;changeChord(chordIndex)},9000);
+  const chordTimer=setInterval(()=>{chordIndex=(chordIndex+1)%progression.length;changeChord(chordIndex)},4800);
   musicNodes.push({stop:()=>clearInterval(chordTimer)});
-  // Notes overlap generously, so the melody never clicks or leaves a gap.
-  const melody=[392.00,440.00,523.25,493.88,440.00,392.00,329.63,392.00,
-                349.23,392.00,440.00,392.00,329.63,349.23,392.00,440.00];
+  // A more memorable, flowing motif; overlapping envelopes avoid gaps between notes.
+  const melody=[
+   392.00,440.00,523.25,493.88,440.00,392.00,329.63,392.00,
+   440.00,523.25,587.33,523.25,493.88,440.00,392.00,440.00
+  ];
   let noteIndex=0;
-  function scheduleMelody(){
-   const now=ctx.currentTime;
-   const freq=melody[noteIndex%melody.length];noteIndex++;
-   const osc=ctx.createOscillator(),env=ctx.createGain(),tone=ctx.createGain();
-   osc.type='sine';osc.frequency.value=freq;tone.gain.value=.12;
+  function playMelodyNote(){
+   const now=ctx.currentTime,freq=melody[noteIndex%melody.length];noteIndex++;
+   const osc=ctx.createOscillator(),env=ctx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(freq,now);
    env.gain.setValueAtTime(.0001,now);
-   env.gain.exponentialRampToValueAtTime(.12,now+1.15);
-   env.gain.setValueAtTime(.12,now+3.0);
-   env.gain.exponentialRampToValueAtTime(.0001,now+5.0);
-   osc.connect(tone);tone.connect(env);env.connect(master);
-   osc.start(now);osc.stop(now+5.1);
-   osc.onended=()=>{osc.disconnect();tone.disconnect();env.disconnect()};
+   env.gain.exponentialRampToValueAtTime(.075,now+.42);
+   env.gain.setValueAtTime(.075,now+1.35);
+   env.gain.exponentialRampToValueAtTime(.0001,now+2.25);
+   osc.connect(env);env.connect(master);osc.start(now);osc.stop(now+2.3);
+   osc.onended=()=>{osc.disconnect();env.disconnect()};
   }
-  scheduleMelody();
-  const melodyTimer=setInterval(scheduleMelody,3600);
+  playMelodyNote();
+  const melodyTimer=setInterval(playMelodyNote,1200);
   musicNodes.push({stop:()=>clearInterval(melodyTimer)});
+  // Quiet, rounded arpeggio adds movement without sharp attacks or percussion.
+  const arp=[261.63,329.63,392.00,329.63,293.66,349.23,440.00,349.23,
+             220.00,261.63,329.63,261.63,174.61,220.00,261.63,220.00];
+  let arpIndex=0;
+  function playArpNote(){
+   const now=ctx.currentTime,osc=ctx.createOscillator(),env=ctx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(arp[arpIndex%arp.length],now);arpIndex++;
+   env.gain.setValueAtTime(.0001,now);
+   env.gain.exponentialRampToValueAtTime(.018,now+.28);
+   env.gain.setValueAtTime(.018,now+.72);
+   env.gain.exponentialRampToValueAtTime(.0001,now+1.35);
+   osc.connect(env);env.connect(master);osc.start(now);osc.stop(now+1.4);
+   osc.onended=()=>{osc.disconnect();env.disconnect()};
+  }
+  playArpNote();
+  const arpTimer=setInterval(playArpNote,600);
+  musicNodes.push({stop:()=>clearInterval(arpTimer)});
  }
  function playTone(freq=520,duration=.075,type='sine',channel='ui'){
   const ctx=audioContext();if(!ctx||channelLevel(channel)<=0)return;
